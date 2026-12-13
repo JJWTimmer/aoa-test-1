@@ -1,0 +1,10 @@
+# A human must approve changes to the files that define the gate and the agent's instructions.
+/.github/workflows/ @JJWTimmer
+/.github/actions/   @JJWTimmer
+/.github/CODEOWNERS @JJWTimmer
+/AGENTS.md          @JJWTimmer
+/opencode.json      @JJWTimmer
+/opencode.jsonc     @JJWTimmer
+/.opencode/         @JJWTimmer
+/CLAUDE.md          @JJWTimmer
+/.cursorrules       @JJWTimmer
