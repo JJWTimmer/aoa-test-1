@@ -24,9 +24,15 @@ def current_time(now: datetime) -> str:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="hello")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "-n", "--name", help="name to greet (skips the interactive prompt)", default=None
+    )
     parser.add_argument("--time", action="store_true", help="also print the current time")
     args = parser.parse_args([] if argv is None else argv)
-    name = input("What is your name? ").strip()
+    if args.name is not None:
+        name = args.name.strip()
+    else:
+        name = input("What is your name? ").strip()
     print(greet(name))
     print(goodbye(name))
     if args.time:

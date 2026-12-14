@@ -1,4 +1,4 @@
-# agent-ready-template
+# agent-ready-template-instance
 
 A minimal repository that satisfies everything the always-on-agent system needs from a target
 repo. Use it as a GitHub template ("Use this template"), then replace the placeholder project with

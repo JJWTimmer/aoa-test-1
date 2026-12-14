@@ -44,6 +44,33 @@ def test_version_flag_prints_version_and_exits(capsys):
     assert capsys.readouterr().out == f"hello {__version__}\n"
 
 
+def test_name_flag_skips_prompt(monkeypatch, capsys):
+    def fail_input(_prompt=""):
+        raise AssertionError("input() should not be called when --name is given")
+
+    monkeypatch.setattr("builtins.input", fail_input)
+    main(["--name", "  Grace  "])
+    assert capsys.readouterr().out == "Hello, Grace!\nGoodbye, Grace!\n"
+
+
+def test_name_flag_short_form(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _prompt="": "unused")
+    main(["-n", "Linus"])
+    assert capsys.readouterr().out == "Hello, Linus!\nGoodbye, Linus!\n"
+
+
+def test_script_run_name_flag():
+    src = Path(__file__).resolve().parent.parent / "src"
+    result = subprocess.run(
+        [sys.executable, "-m", "hello.greeting", "--name", "Ada"],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "PYTHONPATH": str(src)},
+        check=True,
+    )
+    assert result.stdout == "Hello, Ada!\nGoodbye, Ada!\n"
+
+
 def test_script_run_version_flag():
     src = Path(__file__).resolve().parent.parent / "src"
     result = subprocess.run(
