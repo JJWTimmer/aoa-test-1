@@ -1,9 +1,12 @@
 import os
+import random
+import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
-from hello.greeting import goodbye, greet, main
+from hello.greeting import goodbye, greet, main, random_appointment_date
 
 
 def test_greet():
@@ -14,10 +17,42 @@ def test_goodbye():
     assert goodbye("world") == "Goodbye, world!"
 
 
+def test_goodbye_with_next_appointment_uses_dd_mm_yyyy():
+    assert (
+        goodbye("world", date(2026, 12, 25))
+        == "Goodbye, world! Your next appointment is on 25-12-2026."
+    )
+
+
+def test_random_appointment_date_is_between_1_and_30_days_ahead():
+    today = date(2026, 12, 14)
+    seen = set()
+    rng = random.Random(0)
+    for _ in range(500):
+        d = random_appointment_date(today, rng)
+        delta = (d - today).days
+        assert 1 <= delta <= 30
+        seen.add(delta)
+    assert seen == set(range(1, 31))
+
+
+def test_random_appointment_date_defaults_to_today():
+    class FixedRandom(random.Random):
+        def randint(self, a, b):
+            return 30
+
+    today = date.today()
+    result = random_appointment_date(rng=FixedRandom())
+    assert result == today.fromordinal(today.toordinal() + 30)
+
+
 def test_main_prints_greeting_and_goodbye(monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _prompt="": "  Ada  ")
+    monkeypatch.setattr("hello.greeting.random_appointment_date", lambda: date(2027, 1, 2))
     main()
-    assert capsys.readouterr().out == "Hello, Ada!\nGoodbye, Ada!\n"
+    assert capsys.readouterr().out == (
+        "Hello, Ada!\nGoodbye, Ada! Your next appointment is on 02-01-2027.\n"
+    )
 
 
 def test_script_run_says_goodbye_to_user():
@@ -30,7 +65,10 @@ def test_script_run_says_goodbye_to_user():
         env={**os.environ, "PYTHONPATH": str(src)},
         check=True,
     )
-    assert result.stdout.endswith("Hello, Ada!\nGoodbye, Ada!\n")
+    assert re.search(
+        r"Hello, Ada!\nGoodbye, Ada! Your next appointment is on \d{2}-\d{2}-\d{4}\.\n$",
+        result.stdout,
+    )
 
 
 def test_version_flag_prints_version_and_exits(capsys):
@@ -98,8 +136,11 @@ def test_time_flag_prints_current_time(monkeypatch, capsys):
 
     monkeypatch.setattr("builtins.input", lambda _prompt="": "Ada")
     monkeypatch.setattr(greeting, "_now", lambda: datetime(2026, 12, 14, 17, 30))
+    monkeypatch.setattr("hello.greeting.random_appointment_date", lambda: date(2027, 1, 2))
     main(["--time"])
-    assert capsys.readouterr().out == "Hello, Ada!\nGoodbye, Ada!\nThe time is 17:30.\n"
+    assert capsys.readouterr().out == (
+        "Hello, Ada!\nGoodbye, Ada! Your next appointment is on 02-01-2027.\nThe time is 17:30.\n"
+    )
 
 
 def test_default_run_does_not_print_time(monkeypatch, capsys):
