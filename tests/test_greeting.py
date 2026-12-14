@@ -54,3 +54,28 @@ def test_script_run_version_flag():
         check=True,
     )
     assert result.stdout == "hello 0.1.0\n"
+
+
+def test_current_time_formats_hours_and_minutes():
+    from datetime import datetime
+
+    from hello.greeting import current_time
+
+    assert current_time(datetime(2026, 12, 14, 9, 5, 42)) == "The time is 09:05."
+
+
+def test_time_flag_prints_current_time(monkeypatch, capsys):
+    from datetime import datetime
+
+    from hello import greeting
+
+    monkeypatch.setattr("builtins.input", lambda _prompt="": "Ada")
+    monkeypatch.setattr(greeting, "_now", lambda: datetime(2026, 12, 14, 17, 30))
+    main(["--time"])
+    assert capsys.readouterr().out == "Hello, Ada!\nGoodbye, Ada!\nThe time is 17:30.\n"
+
+
+def test_default_run_does_not_print_time(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _prompt="": "Ada")
+    main([])
+    assert "time" not in capsys.readouterr().out
