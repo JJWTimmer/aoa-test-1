@@ -1,5 +1,6 @@
 import argparse
 import sys
+from datetime import datetime
 
 from hello import __version__
 
@@ -12,13 +13,24 @@ def goodbye(name: str) -> str:
     return f"Goodbye, {name}!"
 
 
+def _now() -> datetime:
+    return datetime.now()
+
+
+def current_time(now: datetime) -> str:
+    return f"The time is {now:%H:%M}."
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="hello")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.parse_args([] if argv is None else argv)
+    parser.add_argument("--time", action="store_true", help="also print the current time")
+    args = parser.parse_args([] if argv is None else argv)
     name = input("What is your name? ").strip()
     print(greet(name))
     print(goodbye(name))
+    if args.time:
+        print(current_time(_now()))
 
 
 if __name__ == "__main__":
