@@ -1,30 +1,75 @@
-# agent-ready-template-instance
+# hello
 
-A minimal repository that satisfies everything the always-on-agent system needs from a target
-repo. Use it as a GitHub template ("Use this template"), then replace the placeholder project with
-your own code.
+A small command-line script that greets you, says goodbye with a random next appointment date,
+and can optionally print the current time.
 
-## What is in here
-| File | Why |
+## Requirements
+
+- Python 3.12 or newer
+
+## Setup
+
+Install the development dependencies:
+
+    python -m pip install -r requirements-dev.txt
+
+## Usage
+
+Run the script from the repository root with `PYTHONPATH=src`:
+
+    PYTHONPATH=src python -m hello.greeting [options]
+
+Without options, the script prompts for your name:
+
+    $ PYTHONPATH=src python -m hello.greeting
+    What is your name? Ada
+    Hello, Ada!
+    Goodbye, Ada! Your next appointment is on 15-01-2027.
+
+### Options
+
+| Option | Description |
 |---|---|
-| `AGENTS.md` | Tells the agent how to set up, test and lint, and the rules for protected files |
-| `.devcontainer/devcontainer.json` | The sandbox toolchain: ONLY `image` (or `build.dockerfile`) is accepted; the image must be glibc based and contain `git` and a shell |
-| `.github/workflows/ci.yml` | CI that publishes a status check on every PR; read-only permissions, no secrets |
-| `.github/CODEOWNERS` | Protected paths need a human owner's review |
-| `.github/pull_request_template.md` | Consistent PR descriptions |
-| `src/`, `tests/`, `pyproject.toml`, `requirements-dev.txt` | A tiny Python project so CI has something real to run; swap it for your stack and update `AGENTS.md` and the devcontainer image |
+| `-n NAME`, `--name NAME` | Greet `NAME` directly instead of prompting interactively. Leading and trailing whitespace is trimmed. |
+| `--time` | Also print the current time in `HH:MM` format after the greeting and goodbye. |
+| `--version` | Print the script version (for example `hello 0.1.0`) and exit. |
+| `-h`, `--help` | Show usage information and exit. |
 
-## One-time GitHub settings (after you create your repo from this template)
-1. Settings, General: tick "Template repository" only on the template itself, not on repos made from it.
-2. Install the GitHub App on this repository (Settings, GitHub Apps, Configure, add the repo).
-3. Settings, Branches (or Rulesets): protect `main`: require a pull request, require the `test`
-   status check from `CI`, require review from Code Owners, block force pushes. The agent's PRs
-   are comment-type reviews and never approve, so a human always has to approve and merge.
-4. Settings, Actions, General: Workflow permissions: "Read repository contents permission"; if
-   the first PR run waits for approval ("Approve and run"), allow runs for the App's pull
-   requests or approve once. Not yet verified live.
-5. Replace `@JJWTimmer` in `.github/CODEOWNERS` with your own handle or team.
+### Examples
 
-## Ticket checklist (Jira)
-Write the ticket as a small, testable change: a clear summary, acceptance criteria, one repo per
-ticket. See the always-on-agent docs: `docs/repo-readiness-guide.md` and `docs/adapters/jira.md`.
+Pass a name without being prompted:
+
+    $ PYTHONPATH=src python -m hello.greeting --name Ada
+    Hello, Ada!
+    Goodbye, Ada! Your next appointment is on 15-01-2027.
+
+Print the greeting, goodbye, and current time:
+
+    $ PYTHONPATH=src python -m hello.greeting -n Ada --time
+    Hello, Ada!
+    Goodbye, Ada! Your next appointment is on 15-01-2027.
+    The time is 17:30.
+
+Show the version:
+
+    $ PYTHONPATH=src python -m hello.greeting --version
+    hello 0.1.0
+
+## Output
+
+- The greeting is always `Hello, <name>!`.
+- The goodbye line is `Goodbye, <name>!` when no appointment date is supplied. When run normally,
+  a random appointment date between 1 and 30 days from today is included and formatted as
+  `DD-MM-YYYY`.
+- With `--time`, a final line prints the current time as `The time is HH:MM.`.
+
+## Development
+
+Run the tests:
+
+    python -m pytest -q
+
+Lint and format the code:
+
+    ruff check .
+    ruff format .
