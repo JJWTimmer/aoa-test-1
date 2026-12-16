@@ -87,14 +87,20 @@ def test_name_flag_skips_prompt(monkeypatch, capsys):
         raise AssertionError("input() should not be called when --name is given")
 
     monkeypatch.setattr("builtins.input", fail_input)
+    monkeypatch.setattr("hello.greeting.random_appointment_date", lambda: date(2027, 1, 2))
     main(["--name", "  Grace  "])
-    assert capsys.readouterr().out == "Hello, Grace!\nGoodbye, Grace!\n"
+    assert capsys.readouterr().out == (
+        "Hello, Grace!\nGoodbye, Grace! Your next appointment is on 02-01-2027.\n"
+    )
 
 
 def test_name_flag_short_form(monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _prompt="": "unused")
+    monkeypatch.setattr("hello.greeting.random_appointment_date", lambda: date(2027, 1, 2))
     main(["-n", "Linus"])
-    assert capsys.readouterr().out == "Hello, Linus!\nGoodbye, Linus!\n"
+    assert capsys.readouterr().out == (
+        "Hello, Linus!\nGoodbye, Linus! Your next appointment is on 02-01-2027.\n"
+    )
 
 
 def test_script_run_name_flag():
@@ -106,7 +112,10 @@ def test_script_run_name_flag():
         env={**os.environ, "PYTHONPATH": str(src)},
         check=True,
     )
-    assert result.stdout == "Hello, Ada!\nGoodbye, Ada!\n"
+    assert re.search(
+        r"Hello, Ada!\nGoodbye, Ada! Your next appointment is on \d{2}-\d{2}-\d{4}\.\n$",
+        result.stdout,
+    )
 
 
 def test_script_run_version_flag():
